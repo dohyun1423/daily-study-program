@@ -22,6 +22,7 @@ public class GenerationValidator {
         if (quiz.correctOptionId() == null) {
             throw new IllegalArgumentException("정답 선지 ID가 없습니다.");
         }       
+    }
 }
 
 

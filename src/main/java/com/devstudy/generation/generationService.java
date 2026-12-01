@@ -10,7 +10,7 @@ public class GenerationService {
     // 생성자
     public GenerationService(JsonMapper jsonMapper, GenerationValidator generationValidator){
         this.jsonMapper = jsonMapper;
-        this.validator = validator;
+        this.validator = generationValidator;
     }
 
     // JSON to record 객체 result 
