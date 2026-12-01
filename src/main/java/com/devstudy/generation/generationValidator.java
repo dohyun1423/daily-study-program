@@ -3,14 +3,25 @@ package com.devstudy.generation;
 
 import com.devstudy.quiz.Quiz;
 
-public class generationValidator {
+public class GenerationValidator {
     
     public void validateQuiz(Quiz quiz){
-        // 검증 조건 1 
-
-        
-    }
-
+        // 검증 조건 1 - 퀴즈가 있음
+        if(quiz == null) {
+            throw new IllegalArgumentException("퀴즈가 없습니다.");
+        }
+        // 검증 조건 2 - 질문이 있음
+        if(quiz.question() == null || quiz.question().isBlank()){
+            throw new IllegalArgumentException("질문이 비어있습니다.");
+        }
+        // 검증 조건 3 - 선지가 모두 있고 정확히 4개
+        if (quiz.options() == null || quiz.options().size() != 4) {
+            throw new IllegalArgumentException("선지는 정확히 4개여야 합니다.");
+        }
+        // 검증 조건 4 - 정답선지 id가 있어야함
+        if (quiz.correctOptionId() == null) {
+            throw new IllegalArgumentException("정답 선지 ID가 없습니다.");
+        }       
 }
 
 
