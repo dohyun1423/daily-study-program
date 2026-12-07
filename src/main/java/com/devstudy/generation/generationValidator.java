@@ -2,6 +2,7 @@ package com.devstudy.generation;
 // api 출력값 검증 로직
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.devstudy.quiz.Quiz;
@@ -10,6 +11,15 @@ import com.devstudy.quiz.QuizOption;
 public class GenerationValidator {
     
     public void validateQuiz(Quiz quiz){
+            
+        validateQuizFields(quiz);
+
+        Set<Integer> optionIds = validateOptions(quiz.options());
+
+        validateCorrectOptionReference(quiz.correctOptionId(), optionIds);    
+
+    }
+    private void validateQuizFields(Quiz quiz){     // 필드 조건
         // 검증 조건 1 - 퀴즈가 있음
         if(quiz == null) {
             throw new IllegalArgumentException("퀴즈가 없습니다.");
@@ -26,11 +36,13 @@ public class GenerationValidator {
         if (quiz.correctOptionId() == null) {
             throw new IllegalArgumentException("정답 선지 ID가 없습니다.");
         }
+    }
+    private Set<Integer> validateOptions(List<QuizOption> options){     // 선지별 검증
         // 검증 조건 5 - 각 선지별 검증
         Set<Integer> optionIds = new HashSet<>();
         Set<String> optionTexts = new HashSet<>();
 
-        for (QuizOption option : quiz.options()) {
+        for (QuizOption option : options) {
             if (option == null) {
                 throw new IllegalArgumentException("선지가 비어 있습니다.");
             }
@@ -58,11 +70,17 @@ public class GenerationValidator {
             }
         }
 
-        if (!optionIds.contains(quiz.correctOptionId())) {
+        return optionIds;
+    }
+    private void validateCorrectOptionReference(Integer correctOptionId, Set<Integer> optionIds){
+        if (!optionIds.contains(correctOptionId)) {
             throw new IllegalArgumentException("정답 ID에 해당하는 선지가 없습니다.");
         }
-        
-
+    }
+    public void validateResult(GenerationResult result){
+        if(result == null){
+            throw new IllegalArgumentException("생성 결과가 없습니다.");
+        }
     }
 }
 

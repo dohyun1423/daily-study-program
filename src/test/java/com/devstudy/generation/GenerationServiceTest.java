@@ -97,4 +97,11 @@ public class GenerationServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> validator.validateQuiz(blankQuestionQuiz));
     }
+    @Test
+    void rejectsNullGenerationResult() {
+        var validator = new GenerationValidator();
+        
+        assertThrows(IllegalArgumentException.class,
+            () -> validator.validateResult(null));
+    }
 }
