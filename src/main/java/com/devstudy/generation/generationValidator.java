@@ -81,6 +81,13 @@ public class GenerationValidator {
         if(result == null){
             throw new IllegalArgumentException("생성 결과가 없습니다.");
         }
+
+        validateStudyContent(result.developmentStudy(), "개발 학습");
+    }
+    private void validateStudyContent(GenerationResult.StudyContent content, String label){
+        if(content == null){
+            throw new IllegalArgumentException(label + " 항목이 없습니다.");
+        }
     }
 }
 

@@ -1,12 +1,11 @@
 package com.devstudy.generation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 import com.devstudy.quiz.Quiz;
@@ -103,5 +102,22 @@ public class GenerationServiceTest {
         
         assertThrows(IllegalArgumentException.class,
             () -> validator.validateResult(null));
+    }
+    @Test
+    void rejectsMissingDevelopmentStudy() throws IOException {
+        GenerationResult normalResult = loadSampleResult();
+
+        GenerationResult resultWithoutDevelopmentStudy = new GenerationResult(
+                null,
+                normalResult.userStudy(),
+                normalResult.developmentTerm()
+        );
+
+        var validator = new GenerationValidator();
+
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateResult(resultWithoutDevelopmentStudy));
+
+        assertEquals("개발 학습 항목이 없습니다.", exception.getMessage());
     }
 }
