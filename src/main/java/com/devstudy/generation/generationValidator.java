@@ -83,10 +83,17 @@ public class GenerationValidator {
         }
 
         validateStudyContent(result.developmentStudy(), "개발 학습");
+        validateStudyContent(result.userStudy(), "사용자 학습");
+        validateDevelopmentTerm(result.developmentTerm());
     }
     private void validateStudyContent(GenerationResult.StudyContent content, String label){
         if(content == null){
             throw new IllegalArgumentException(label + " 항목이 없습니다.");
+        }
+    }
+    private void validateDevelopmentTerm(GenerationResult.DevelopmentTerm term) {
+        if (term == null) {
+            throw new IllegalArgumentException("개발 용어 항목이 없습니다.");
         }
     }
 }

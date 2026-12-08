@@ -120,4 +120,35 @@ public class GenerationServiceTest {
 
         assertEquals("개발 학습 항목이 없습니다.", exception.getMessage());
     }
+    @Test
+    void rejectsMissingUserStudy() throws IOException {
+        GenerationResult normal = loadSampleResult();
+        var result = new GenerationResult(
+                normal.developmentStudy(),
+                null,
+                normal.developmentTerm()
+        );
+        var validator = new GenerationValidator();
+
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateResult(result));
+
+        assertEquals("사용자 학습 항목이 없습니다.", exception.getMessage());
+    }
+    @Test
+    void rejectsMissingDevelopmentTerm() throws IOException {
+        GenerationResult normalResult = loadSampleResult();
+        GenerationResult resultWithoutTerm = new GenerationResult(
+                normalResult.developmentStudy(),
+                normalResult.userStudy(),
+                null
+        );
+
+        var validator = new GenerationValidator();
+
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateResult(resultWithoutTerm));
+
+        assertEquals("개발 용어 항목이 없습니다.", exception.getMessage());
+    }
 }
