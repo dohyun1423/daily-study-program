@@ -9,7 +9,9 @@ import com.devstudy.quiz.Quiz;
 import com.devstudy.quiz.QuizOption;
 
 public class GenerationValidator {
-    
+    private static final String CONCEPT_KEY_REGEX =
+        "[a-z0-9]+(?:-[a-z0-9]+)*\\.[a-z0-9]+(?:-[a-z0-9]+)*";
+
     public void validateQuiz(Quiz quiz){
             
         validateQuizFields(quiz);
@@ -19,7 +21,8 @@ public class GenerationValidator {
         validateCorrectOptionReference(quiz.correctOptionId(), optionIds);    
 
     }
-    private void validateQuizFields(Quiz quiz){     // 필드 조건
+    // 필드 조건
+    private void validateQuizFields(Quiz quiz){     
         // 검증 조건 1 - 퀴즈가 있음
         if(quiz == null) {
             throw new IllegalArgumentException("퀴즈가 없습니다.");
@@ -37,7 +40,8 @@ public class GenerationValidator {
             throw new IllegalArgumentException("정답 선지 ID가 없습니다.");
         }
     }
-    private Set<Integer> validateOptions(List<QuizOption> options){     // 선지별 검증
+    // 선지별 검증
+    private Set<Integer> validateOptions(List<QuizOption> options){     
         // 검증 조건 5 - 각 선지별 검증
         Set<Integer> optionIds = new HashSet<>();
         Set<String> optionTexts = new HashSet<>();
@@ -72,12 +76,14 @@ public class GenerationValidator {
 
         return optionIds;
     }
+    // optionid 검증
     private void validateCorrectOptionReference(Integer correctOptionId, Set<Integer> optionIds){
         if (!optionIds.contains(correctOptionId)) {
             throw new IllegalArgumentException("정답 ID에 해당하는 선지가 없습니다.");
         }
     }
-    public void validateResult(GenerationResult result){
+    // result 관련 검증
+    public void validateResult(GenerationResult result){            
         if(result == null){
             throw new IllegalArgumentException("생성 결과가 없습니다.");
         }
@@ -86,14 +92,51 @@ public class GenerationValidator {
         validateStudyContent(result.userStudy(), "사용자 학습");
         validateDevelopmentTerm(result.developmentTerm());
     }
-    private void validateStudyContent(GenerationResult.StudyContent content, String label){
+    // result 개인학습 주제칸 검증 - validateResult에 사용
+    private void validateStudyContent(GenerationResult.StudyContent content, String label){ 
+        // 전체 null 검증
         if(content == null){
             throw new IllegalArgumentException(label + " 항목이 없습니다.");
         }
+        // 주제 null검증
+        if (content.topic() == null || content.topic().isBlank()) {
+            throw new IllegalArgumentException(label + " 주제가 비어 있습니다.");
+        }
+        // description 검증
+        if (content.description() == null || content.description().isBlank()) {
+            throw new IllegalArgumentException(label + " 설명이 비어 있습니다.");
+        }
+        // concept key 검증
+        if (content.conceptKey() == null || content.conceptKey().isBlank()) {
+            throw new IllegalArgumentException(label + " 개념키가 비어 있습니다.");
+        }
+        // 개념키 형식 검증
+        if (!content.conceptKey().matches(CONCEPT_KEY_REGEX)) {
+            throw new IllegalArgumentException(label + " 개념키 형식이 올바르지 않습니다.");
+        }
+
+        validateQuiz(content.quiz());
     }
-    private void validateDevelopmentTerm(GenerationResult.DevelopmentTerm term) {
+    // result의 quiz option 항목 검증
+    private void validateDevelopmentTerm(GenerationResult.DevelopmentTerm term) {   
         if (term == null) {
             throw new IllegalArgumentException("개발 용어 항목이 없습니다.");
+        }
+        // 단어 null
+        if (term.term() == null || term.term().isBlank()) {
+            throw new IllegalArgumentException("개발 용어명이 비어 있습니다.");
+        }
+        // 용어 구분 짓는 키 없음
+        if (term.conceptKey() == null || term.conceptKey().isBlank()) {
+            throw new IllegalArgumentException("개발 용어 개념키가 비어 있습니다.");
+        }
+        // 설명 비어있음
+        if (term.description() == null || term.description().isBlank()) {
+            throw new IllegalArgumentException("개발 용어 설명이 비어 있습니다.");
+        }
+        // 개념키 형식 검증
+        if (!term.conceptKey().matches(CONCEPT_KEY_REGEX)) {
+            throw new IllegalArgumentException("개발 용어 개념키 형식이 올바르지 않습니다.");
         }
     }
 }
