@@ -18,8 +18,7 @@ public class GenerationService {
         GenerationResult result =
                 jsonMapper.readValue(generatedJson, GenerationResult.class); // GenerationResult 클래스의 객체로 한번에 변환
 
-        validator.validateQuiz(result.developmentStudy().quiz());
-        validator.validateQuiz(result.userStudy().quiz());
+        validator.validateResult(result);
 
         return result;
     }
