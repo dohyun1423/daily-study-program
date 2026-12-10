@@ -3,14 +3,17 @@ package com.devstudy.generation;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 import com.devstudy.quiz.Quiz;
+import com.devstudy.quiz.QuizOption;
 
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 public class GenerationServiceTest {
     // json 호출 함수
@@ -103,6 +106,7 @@ public class GenerationServiceTest {
         assertThrows(IllegalArgumentException.class,
             () -> validator.validateResult(null));
     }
+    // 개발학습 누락 테스트
     @Test
     void rejectsMissingDevelopmentStudy() throws IOException {
         GenerationResult normalResult = loadSampleResult();
@@ -120,6 +124,7 @@ public class GenerationServiceTest {
 
         assertEquals("개발 학습 항목이 없습니다.", exception.getMessage());
     }
+    // 사용자 학습 누락 테스트
     @Test
     void rejectsMissingUserStudy() throws IOException {
         GenerationResult normal = loadSampleResult();
@@ -148,6 +153,79 @@ public class GenerationServiceTest {
 
         var exception = assertThrows(IllegalArgumentException.class,
                 () -> validator.validateResult(resultWithoutTerm));
+
+        assertEquals("개발 용어 항목이 없습니다.", exception.getMessage());
+    }
+    @Test
+    void rejectsBlankStudyTopic() throws IOException {
+        GenerationResult normal = loadSampleResult();
+        var study = normal.developmentStudy();
+        var blankTopicStudy = new GenerationResult.StudyContent(
+                "   ", study.conceptKey(), study.description(), study.quiz());
+        var invalid = new GenerationResult(
+                blankTopicStudy, normal.userStudy(), normal.developmentTerm());
+
+        var validator = new GenerationValidator();
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateResult(invalid));
+
+        assertEquals("개발 학습 주제가 비어 있습니다.", exception.getMessage());
+    }
+
+    @Test
+    void rejectsInvalidDevelopmentTermConceptKey() throws IOException {
+        GenerationResult normal = loadSampleResult();
+        var term = normal.developmentTerm();
+        var invalidTerm = new GenerationResult.DevelopmentTerm(
+                term.term(), "HTTP Idempotency", term.description());
+        var invalid = new GenerationResult(
+                normal.developmentStudy(), normal.userStudy(), invalidTerm);
+
+        var validator = new GenerationValidator();
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateResult(invalid));
+
+        assertEquals("개발 용어 개념키 형식이 올바르지 않습니다.", exception.getMessage());
+    }
+
+    @Test
+    void rejectsDuplicateOptionId() throws IOException {
+        Quiz normal = loadSampleResult().developmentStudy().quiz();
+        var options = new ArrayList<>(normal.options());
+        var third = options.get(2);
+        options.set(2, new QuizOption(2, third.text(), third.explanation()));
+        var invalid = new Quiz(normal.question(), options, normal.correctOptionId());
+
+        var validator = new GenerationValidator();
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateQuiz(invalid));
+
+        assertEquals("중복된 선지 ID입니다: 2", exception.getMessage());
+    }
+
+    @Test
+    void rejectsCorrectOptionIdNotInOptions() throws IOException {
+        Quiz normal = loadSampleResult().developmentStudy().quiz();
+        var invalid = new Quiz(normal.question(), normal.options(), 5);
+
+        var validator = new GenerationValidator();
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> validator.validateQuiz(invalid));
+
+        assertEquals("정답 ID에 해당하는 선지가 없습니다.", exception.getMessage());
+    }
+
+    @Test
+    void rejectsMissingDevelopmentTermInJson() throws IOException {
+        String sample = Files.readString(
+                Path.of("src/test/resources/sample-generation.json"));
+        var mapper = JsonMapper.builder().build();
+        var json = (ObjectNode) mapper.readTree(sample);
+        json.remove("developmentTerm");
+        var service = new GenerationService(mapper, new GenerationValidator());
+
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> service.parseAndValidate(json.toString()));
 
         assertEquals("개발 용어 항목이 없습니다.", exception.getMessage());
     }
