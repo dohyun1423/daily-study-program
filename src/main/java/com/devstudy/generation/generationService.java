@@ -1,6 +1,11 @@
 package com.devstudy.generation;
 // 문제생성 로직 -> api 호출
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.core.io.ClassPathResource;
+
 import tools.jackson.databind.json.JsonMapper;
 
 public class GenerationService {
@@ -21,5 +26,13 @@ public class GenerationService {
         validator.validateResult(result);
 
         return result;
+    }
+
+    // json을 검증하고 출력
+    public GenerationResult GenerationDailyStudy() throws IOException {
+        // 예시파일 읽어오고 string으로 읽어옴
+        String sampleJson = new ClassPathResource("samples/sample-generation.json").getContentAsString(StandardCharsets.UTF_8);
+        // 문항 검증
+        return parseAndValidate(sampleJson);
     }
 }
