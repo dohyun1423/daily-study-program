@@ -5,9 +5,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.stereotype.Component;
+
 import com.devstudy.quiz.Quiz;
 import com.devstudy.quiz.QuizOption;
 
+@Component
 public class GenerationValidator {
     private static final String CONCEPT_KEY_REGEX =
         "[a-z0-9]+(?:-[a-z0-9]+)*\\.[a-z0-9]+(?:-[a-z0-9]+)*";

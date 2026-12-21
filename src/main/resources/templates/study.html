@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>오늘의 학습</title>
+</head>
+<body>
+
+    <h1>오늘의 학습</h1>
+
+    <h2>개발 학습</h2>
+
+    <h3 th:text="${study.developmentStudy().topic()}"></h3>
+    <p th:text="${study.developmentStudy().description()}"></p>
+
+    <h4 th:text="${study.developmentStudy().quiz().question()}"></h4>
+
+    <ul>
+        <li th:each="option : ${study.developmentStudy().quiz().options()}"
+            th:text="${option.text()}">
+        </li>
+    </ul>
+
+    <h2>개인 학습</h2>
+
+    <h3 th:text="${study.userStudy().topic()}"></h3>
+    <p th:text="${study.userStudy().description()}"></p>
+
+    <h4 th:text="${study.userStudy().quiz().question()}"></h4>
+
+    <ul>
+        <li th:each="option : ${study.userStudy().quiz().options()}"
+            th:text="${option.text()}">
+        </li>
+    </ul>
+
+    <h2>개발 용어</h2>
+
+    <h3 th:text="${study.developmentTerm().term()}"></h3>
+    <p th:text="${study.developmentTerm().description()}"></p>
+
+</body>
+</html>

@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.json.JsonMapper;
 
+@Service
 public class GenerationService {
     private final JsonMapper jsonMapper;
     private final GenerationValidator validator;
