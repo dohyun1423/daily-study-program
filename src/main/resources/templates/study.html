@@ -15,11 +15,21 @@
 
     <h4 th:text="${study.developmentStudy().quiz().question()}"></h4>
 
-    <ul>
-        <li th:each="option : ${study.developmentStudy().quiz().options()}"
-            th:text="${option.text()}">
-        </li>
-    </ul>
+    <form th:action="@{/study/answer}" method="post">
+        <ul>
+            <li th:each="option : ${study.developmentStudy().quiz().options()}">
+                <label>
+                    <input type="radio"
+                        name="selectedOptionId"
+                        th:value="${option.id()}"
+                        required>
+                    <span th:text="${option.text()}"></span>
+                </label>
+            </li>
+        </ul>
+
+        <button type="submit">정답 제출</button>
+    </form>
 
     <h2>개인 학습</h2>
 
@@ -28,12 +38,21 @@
 
     <h4 th:text="${study.userStudy().quiz().question()}"></h4>
 
-    <ul>
-        <li th:each="option : ${study.userStudy().quiz().options()}"
-            th:text="${option.text()}">
-        </li>
-    </ul>
+    <form th:action="@{/study/user/answer}" method="post">
+        <ul>
+            <li th:each="option : ${study.userStudy().quiz().options()}">
+                <label>                    
+                    <input type="radio"
+                        name="selectedOptionId"
+                        th:value="${option.id()}"
+                        required>
+                    <span th:text="${option.text()}"></span>
+                </label>
+            </li>
+        </ul>
 
+        <button type="submit">정답 제출</button>
+    </form>
     <h2>개발 용어</h2>
 
     <h3 th:text="${study.developmentTerm().term()}"></h3>
