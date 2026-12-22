@@ -30,6 +30,7 @@
 
         <button type="submit">정답 제출</button>
     </form>
+    <p th:if="${developmentCorrect != null}" th:text="${developmentCorrect ? '정답입니다!' : '오답입니다.'}"></p>
 
     <h2>개인 학습</h2>
 
@@ -53,6 +54,8 @@
 
         <button type="submit">정답 제출</button>
     </form>
+    <p th:if="${userCorrect != null}" th:text="${userCorrect ? '정답입니다!' : '오답입니다.'}"></p>
+
     <h2>개발 용어</h2>
 
     <h3 th:text="${study.developmentTerm().term()}"></h3>
