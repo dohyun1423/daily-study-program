@@ -1,3 +1,14 @@
 spring:
   application:
     name: devstudy-allday
+
+  config:
+    import: 'file:./application-secret.yaml'
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/devstudy_allday
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
