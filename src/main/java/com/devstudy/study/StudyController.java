@@ -1,71 +1,118 @@
 package com.devstudy.study;
 
-import java.io.IOException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.devstudy.generation.GenerationResult;
-import com.devstudy.generation.GenerationService;
+import com.devstudy.study.service.DailyStudyQueryService;
 
 @Controller
-@SessionAttributes({
-    "developmentSelectedOptionId",
-    "developmentCorrect",
-    "userSelectedOptionId",
-    "userCorrect"
-})
+@SessionAttributes("quizProgress")
 public class StudyController {
-    private final GenerationService generationService;
 
-    public StudyController(GenerationService generationService){
-        this.generationService = generationService;
+    private final DailyStudyQueryService dailyStudyQueryService;
+
+    public StudyController(DailyStudyQueryService dailyStudyQueryService) {
+        this.dailyStudyQueryService = dailyStudyQueryService;
     }
 
     @GetMapping("/study")
-    public String showStudy(Model model) throws IOException {
-        GenerationResult result = generationService.GenerationDailyStudy();
+    public String showStudy(Model model) {
+        LocalDate studyDate = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        GenerationResult study = loadStudy(studyDate);
 
-        model.addAttribute("study", result);
-
-        return "study";
+        return renderStudy(study, progressFor(studyDate, model), model);
     }
 
     @PostMapping("/study/answer")
-    public String checkDevelopmentAnswer( @RequestParam("selectedOptionId") Integer selectedOptionId, Model model) throws IOException {
+    public String checkDevelopmentAnswer(
+            @RequestParam("studyDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate studyDate,
+            @RequestParam("selectedOptionId") Integer selectedOptionId,
+            Model model) {
 
-        GenerationResult result = generationService.GenerationDailyStudy();
+        GenerationResult study = loadStudy(studyDate);
+        QuizProgress previous = progressFor(studyDate, model);
 
-        Integer correctOptionId =
-                result.developmentStudy().quiz().correctOptionId();
+        boolean correct = study.developmentStudy().quiz()
+                .correctOptionId().equals(selectedOptionId);
 
-        boolean isCorrect = correctOptionId.equals(selectedOptionId);
+        QuizProgress updated = new QuizProgress(
+                studyDate,
+                new Answer(selectedOptionId, correct),
+                previous.user());
 
-        model.addAttribute("study", result);
-        model.addAttribute("developmentCorrect", isCorrect);
-        model.addAttribute("developmentSelectedOptionId", selectedOptionId);
-
-        return "study";
+        return renderStudy(study, updated, model);
     }
 
     @PostMapping("/study/user/answer")
-    public String checkUserStudyAnswer( @RequestParam("selectedOptionId") Integer selectedOptionId, Model model) throws IOException {
+    public String checkUserStudyAnswer(
+            @RequestParam("studyDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate studyDate,
+            @RequestParam("selectedOptionId") Integer selectedOptionId,
+            Model model) {
 
-        GenerationResult result = generationService.GenerationDailyStudy();
+        GenerationResult study = loadStudy(studyDate);
+        QuizProgress previous = progressFor(studyDate, model);
 
-        Integer correctOptionId =
-                result.userStudy().quiz().correctOptionId();
+        boolean correct = study.userStudy().quiz()
+                .correctOptionId().equals(selectedOptionId);
 
-        boolean isCorrect = correctOptionId.equals(selectedOptionId);
+        QuizProgress updated = new QuizProgress(
+                studyDate,
+                previous.development(),
+                new Answer(selectedOptionId, correct));
 
-        model.addAttribute("study", result);
-        model.addAttribute("userCorrect", isCorrect);
-        model.addAttribute("userSelectedOptionId", selectedOptionId);
+        return renderStudy(study, updated, model);
+    }
+
+    private GenerationResult loadStudy(LocalDate studyDate) {
+        return dailyStudyQueryService.findByStudyDate(studyDate)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "해당 날짜의 학습 자료가 없습니다."));
+    }
+
+    private QuizProgress progressFor(LocalDate studyDate, Model model) {
+        if (model.getAttribute("quizProgress") instanceof QuizProgress progress
+                && studyDate.equals(progress.studyDate())) {
+            return progress;
+        }
+
+        return new QuizProgress(studyDate, null, null);
+    }
+
+    private String renderStudy(
+            GenerationResult study, QuizProgress progress, Model model) {
+
+        model.addAttribute("study", study);
+        model.addAttribute("studyDate", progress.studyDate());
+        model.addAttribute("quizProgress", progress);
+
+        if (progress.development() != null) {
+            model.addAttribute("developmentSelectedOptionId",
+                    progress.development().selectedOptionId());
+            model.addAttribute("developmentCorrect", progress.development().correct());
+        }
+
+        if (progress.user() != null) {
+            model.addAttribute("userSelectedOptionId", progress.user().selectedOptionId());
+            model.addAttribute("userCorrect", progress.user().correct());
+        }
 
         return "study";
     }
+
+    private record Answer(Integer selectedOptionId, boolean correct) {}
+
+    private record QuizProgress(LocalDate studyDate, Answer development, Answer user) {}
 }

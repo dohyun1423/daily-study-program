@@ -39,7 +39,7 @@
                 </div>            
             </li>
         </ul>
-
+        <input type="hidden" name="studyDate" th:value="${studyDate}">
         <button type="submit">정답 제출</button>
     </form>
 
@@ -74,10 +74,11 @@
                 </div>
             </li>
         </ul>
-
+        <input type="hidden" name="studyDate" th:value="${studyDate}">
         <button type="submit">정답 제출</button>
     </form>
     
+
     <h2>개발 용어</h2>
 
     <h3 th:text="${study.developmentTerm().term()}"></h3>
