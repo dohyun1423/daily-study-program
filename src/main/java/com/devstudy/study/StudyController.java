@@ -1,5 +1,6 @@
 package com.devstudy.study;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.devstudy.generation.GenerationResult;
+import com.devstudy.study.service.DailyStudyCreationService;
 import com.devstudy.study.service.DailyStudyQueryService;
 
 @Controller
@@ -21,15 +23,19 @@ import com.devstudy.study.service.DailyStudyQueryService;
 public class StudyController {
 
     private final DailyStudyQueryService dailyStudyQueryService;
+    private final DailyStudyCreationService dailyStudyCreationService;
 
-    public StudyController(DailyStudyQueryService dailyStudyQueryService) {
+    public StudyController(
+            DailyStudyQueryService dailyStudyQueryService,
+            DailyStudyCreationService dailyStudyCreationService) {
         this.dailyStudyQueryService = dailyStudyQueryService;
+        this.dailyStudyCreationService = dailyStudyCreationService;
     }
 
     @GetMapping("/study")
-    public String showStudy(Model model) {
+    public String showStudy(Model model) throws IOException {
         LocalDate studyDate = LocalDate.now(ZoneId.of("Asia/Seoul"));
-        GenerationResult study = loadStudy(studyDate);
+        GenerationResult study = dailyStudyCreationService.findOrCreate(studyDate);
 
         return renderStudy(study, progressFor(studyDate, model), model);
     }
