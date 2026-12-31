@@ -37,4 +37,15 @@ public class GenerationService {
         // 문항 검증
         return parseAndValidate(sampleJson);
     }
+
+    // 프롬프트 사용
+    String buildDailyStudyPrompt() throws IOException {
+        String promptTemplate = new ClassPathResource("prompt/daily-study.txt")
+                .getContentAsString(StandardCharsets.UTF_8);
+
+        String sampleJson = new ClassPathResource("samples/sample-generation.json")
+                .getContentAsString(StandardCharsets.UTF_8);
+
+        return promptTemplate.replace("{{SAMPLE_JSON}}", sampleJson);
+    }
 }
