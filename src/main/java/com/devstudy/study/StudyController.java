@@ -33,9 +33,25 @@ public class StudyController {
     }
 
     @GetMapping("/study")
-    public String showStudy(Model model) throws IOException {
-        LocalDate studyDate = LocalDate.now(ZoneId.of("Asia/Seoul"));
-        GenerationResult study = dailyStudyCreationService.findOrCreate(studyDate);
+    public String showStudy(
+            @RequestParam(name = "date", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestedDate,
+            Model model) throws IOException {
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        LocalDate studyDate = requestedDate == null ? today : requestedDate;
+
+        if (studyDate.isAfter(today)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "미래 날짜의 학습 자료는 열 수 없습니다.");
+        }
+
+        GenerationResult study;
+        if (studyDate.equals(today)) {
+            study = dailyStudyCreationService.findOrCreate(studyDate);
+        } else {
+            study = loadStudy(studyDate);
+        }
 
         return renderStudy(study, progressFor(studyDate, model), model);
     }
