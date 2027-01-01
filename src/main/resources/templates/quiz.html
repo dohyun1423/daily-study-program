@@ -1,0 +1,31 @@
+<section class="panel lesson" xmlns:th="http://www.thymeleaf.org"
+         th:fragment="lesson(title, content, action, selectedId, correct)"
+         th:with="quiz=${content.quiz()}">
+    <h2 th:text="${title}"></h2>
+    <h3 th:text="${content.topic()}"></h3>
+    <p th:text="${content.description()}"></p>
+
+    <form th:action="${action}" method="post">
+        <input type="hidden" name="studyDate" th:value="${studyDate}">
+        <fieldset>
+            <legend th:text="${quiz.question()}"></legend>
+            <p th:if="${correct != null}" class="result"
+               th:classappend="${correct ? 'right' : 'wrong'}"
+               th:text="${correct ? '정답입니다!' : '오답입니다.'}"></p>
+
+            <div class="option" th:each="option : ${quiz.options()}">
+                <label>
+                    <input type="radio" name="selectedOptionId"
+                           th:value="${option.id()}"
+                           th:checked="${selectedId != null and option.id().equals(selectedId)}" required>
+                    <span th:text="${option.text()}"></span>
+                </label>
+                <div class="explanation" th:if="${selectedId != null and correct == true}">
+                    <strong th:if="${option.id().equals(quiz.correctOptionId())}">정답</strong>
+                    <p th:text="${option.explanation()}"></p>
+                </div>
+            </div>
+        </fieldset>
+        <button class="primary" type="submit">정답 제출</button>
+    </form>
+</section>

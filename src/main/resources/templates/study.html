@@ -2,87 +2,31 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>오늘의 학습</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${studyDate.toString() + ' 학습 · DevStudy'}">학습 자료</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<header class="site-header">
+    <div class="container header-inner">
+        <span th:replace="~{home :: brand}"></span>
+        <a class="back" th:href="@{/(month=${studyDate.toString().substring(0, 7)})}">학습 달력</a>
+    </div>
+</header>
 
-    <h1>오늘의 학습</h1>
-
-    <h2>개발 학습</h2>
-
-    <h3 th:text="${study.developmentStudy().topic()}"></h3>
-    <p th:text="${study.developmentStudy().description()}"></p>
-
-    <h4 th:text="${study.developmentStudy().quiz().question()}"></h4>
-
-    <form th:action="@{/study/answer}" method="post">
-
-        <p th:if="${developmentCorrect != null}" th:text="${developmentCorrect ? '정답입니다!' : '오답입니다.'}"></p>
-
-        <ul>
-            <li th:each="option : ${study.developmentStudy().quiz().options()}">
-                <label>
-                    <input type="radio"
-                        name="selectedOptionId"
-                        th:value="${option.id()}"
-                        th:checked="${developmentSelectedOptionId != null and option.id().equals(developmentSelectedOptionId)}"
-                        required>
-                    <span th:text="${option.text()}"></span>
-                </label>
-
-                <div th:if="${developmentSelectedOptionId != null and developmentCorrect == true}">
-                    <strong th:if="${option.id().equals(study.developmentStudy().quiz().correctOptionId())}">
-                        정답    
-                    </strong>
-
-                    <p th:text="${option.explanation()}"></p>
-                </div>            
-            </li>
-        </ul>
-        <input type="hidden" name="studyDate" th:value="${studyDate}">
-        <button type="submit">정답 제출</button>
-    </form>
-
-    <h2>개인 학습</h2>
-
-    <h3 th:text="${study.userStudy().topic()}"></h3>
-    <p th:text="${study.userStudy().description()}"></p>
-
-    <h4 th:text="${study.userStudy().quiz().question()}"></h4>
-
-    <form th:action="@{/study/user/answer}" method="post">
-
-        <p th:if="${userCorrect != null}" th:text="${userCorrect ? '정답입니다!' : '오답입니다.'}"></p>
-
-        <ul>
-            <li th:each="option : ${study.userStudy().quiz().options()}">
-                <label>                    
-                    <input type="radio"
-                    name="selectedOptionId"
-                    th:value="${option.id()}"
-                    th:checked="${userSelectedOptionId != null and option.id().equals(userSelectedOptionId)}"
-                    required>
-                    <span th:text="${option.text()}"></span>
-                </label>
-
-                <div th:if="${userSelectedOptionId != null and userCorrect == true}">
-                    <strong th:if="${option.id().equals(study.userStudy().quiz().correctOptionId())}">
-                        정답
-                    </strong>
-
-                    <p th:text="${option.explanation()}"></p>
-                </div>
-            </li>
-        </ul>
-        <input type="hidden" name="studyDate" th:value="${studyDate}">
-        <button type="submit">정답 제출</button>
-    </form>
-    
-
-    <h2>개발 용어</h2>
-
-    <h3 th:text="${study.developmentTerm().term()}"></h3>
-    <p th:text="${study.developmentTerm().description()}"></p>
-
+<main class="container">
+    <h1 th:text="|${studyDate.getYear()}년 ${studyDate.getMonthValue()}월 ${studyDate.getDayOfMonth()}일 학습|"></h1>
+    <div class="study-layout">
+        <section th:replace="~{quiz :: lesson('개발 학습', ${study.developmentStudy()},
+                             @{/study/answer}, ${developmentSelectedOptionId}, ${developmentCorrect})}"></section>
+        <section th:replace="~{quiz :: lesson('개인 학습', ${study.userStudy()},
+                             @{/study/user/answer}, ${userSelectedOptionId}, ${userCorrect})}"></section>
+    </div>
+    <section class="panel term">
+        <h2>개발 용어</h2>
+        <h3 th:text="${study.developmentTerm().term()}"></h3>
+        <p th:text="${study.developmentTerm().description()}"></p>
+    </section>
+</main>
 </body>
 </html>
