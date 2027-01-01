@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>학습 달력 · DevStudy</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/home.js}" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <span class="brand" th:fragment="brand"><span aria-hidden="true">&lt;/&gt;</span>DevStudy</span>
+        <time class="header-date" th:datetime="${today}" th:text="${todayLabel}"></time>
+    </div>
+</header>
+<main class="container">
+    <h1>학습 달력</h1>
+    <div class="home-layout">
+        <section class="panel month-panel" aria-labelledby="month">
+            <div class="month-bar">
+                <h2 id="month" th:text="${monthLabel}"></h2>
+                <nav aria-label="달력 월 이동">
+                    <a class="arrow previous" th:href="@{/(month=${previousMonth})}" aria-label="이전 달"></a>
+                    <a class="this-month" th:href="@{/}">이번 달</a>
+                    <a class="arrow next" th:href="@{/(month=${nextMonth})}" aria-label="다음 달"></a>
+                </nav>
+            </div>
+            <div class="calendar">
+                <div class="weekday">일</div>
+                <div class="weekday">월</div>
+                <div class="weekday">화</div>
+                <div class="weekday">수</div>
+                <div class="weekday">목</div>
+                <div class="weekday">금</div>
+                <div class="weekday">토</div>
+
+                <div th:each="day, status : ${days}"
+                     class="day"
+                     th:classappend="${(day.today() ? ' today' : '') +
+                                      (day.recorded() and !day.future() ? ' recorded' : '') +
+                                      (day.future() ? ' future' : '')}"
+                     th:style="${status.first ? 'grid-column-start: ' + firstColumn : null}">
+                    <a th:if="${day.today() or (day.recorded() and !day.future())}"
+                       th:href="@{/study(date=${day.date().toString()})}"
+                       th:attr="aria-current=${day.today() ? 'date' : null}"
+                       th:aria-label="${day.date().toString() + (day.today() ? ' 오늘 학습 열기' : ' 저장된 학습 열기')}">
+                        <span th:text="${day.day()}"></span>
+                        <small th:if="${day.today()}">오늘</small>
+                        <span th:if="${day.recorded()}" class="record-mark" aria-hidden="true"></span>
+                    </a>
+                    <span th:if="${!day.today() and (day.future() or !day.recorded())}"
+                          th:text="${day.day()}"></span>
+                </div>
+            </div>
+            <ul class="legend">
+                <li><span class="today-key"></span>오늘</li>
+                <li><span class="record-mark"></span>저장된 학습</li>
+                <li><span class="future-key"></span>미래 날짜</li>
+            </ul>
+        </section>
+
+        <aside class="panel today-panel" aria-labelledby="today-title">
+            <img class="study-art" th:src="@{/images/notebook.svg}" alt="" width="320" height="170">
+            <div class="today-content">
+                <h2 id="today-title">오늘의 학습</h2>
+                <p>개발 학습과 개인 학습 퀴즈를 풀고 개발 용어 한 가지를 익혀 보세요.</p>
+                <a class="primary" id="today-study-link"
+                   th:href="@{/study(date=${today.toString()})}"
+                   th:attr="data-recorded=${todayRecorded},
+                            data-prepare-url=@{/study/prepare(date=${today.toString()})}">
+                    오늘 학습 열기 <span class="forward" aria-hidden="true"></span>
+                </a>
+                <p id="study-status" role="status"></p>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>
