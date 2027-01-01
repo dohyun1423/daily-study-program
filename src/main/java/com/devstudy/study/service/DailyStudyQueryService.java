@@ -1,8 +1,10 @@
 package com.devstudy.study.service;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,9 +46,21 @@ public class DailyStudyQueryService {
     }
 
     @Transactional(readOnly = true)
+    public boolean hasStudyOn(LocalDate date) {
+        return dailyStudyRepository.existsByStudyDate(date);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<GenerationResult> findByStudyDate(LocalDate studyDate) {
         return dailyStudyRepository.findByStudyDate(studyDate)
                 .map(this::loadStudyResult);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<LocalDate> findStudyDates(YearMonth month) {
+        return Set.copyOf(dailyStudyRepository.findStudyDatesBetween(
+                month.atDay(1),
+                month.atEndOfMonth()));
     }
 
     private GenerationResult loadStudyResult(DailyStudy dailyStudy) {
