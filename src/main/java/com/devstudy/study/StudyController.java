@@ -6,6 +6,7 @@ import java.time.ZoneId;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,6 +76,22 @@ public class StudyController {
                 previous.user());
 
         return renderStudy(study, updated, model);
+    }
+
+    @PostMapping("/study/prepare")
+    public ResponseEntity<Void> prepareTodayStudy(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate studyDate) throws IOException {
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+
+        if (!today.equals(studyDate)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "달력을 새로고침하고 오늘 날짜를 선택해 주세요.");
+        }
+
+        dailyStudyCreationService.findOrCreate(studyDate);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/study/user/answer")
